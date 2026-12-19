@@ -1,0 +1,2185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>PulseBlock · 慢屿专注 — Interactive Preview</title>
+<style>
+  :root {
+    --cream: #FAF5EC;
+    --cream-soft: #F1E8DA;
+    --card: #FFFDF8;
+    --card-muted: #F4ECE0;
+    --border: #E5D9C7;
+    --ink: #2C2621;
+    --ink-2: #766A5E;
+    --ink-3: #A19486;
+
+    --calm: #6A8E78;
+    --calm-deep: #4E6E5A;
+    --calm-soft: #EAF2EC;
+
+    --flow: #5E6B9C;
+    --flow-deep: #46517A;
+    --flow-soft: #EBEEF7;
+
+    --spark: #C86B4B;
+    --spark-deep: #9F4E32;
+    --spark-soft: #F9ECE6;
+
+    --recharge: #DFA042;
+    --recharge-deep: #B57C26;
+    --recharge-soft: #FBF3E2;
+
+    --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "PingFang SC", "Hiragino Sans GB", "Segoe UI", sans-serif;
+    --font-mono: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
+    --font-serif: Georgia, "Songti SC", serif;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: radial-gradient(circle at 18% 15%, #EFE6D6 0%, #E7EEE9 52%, #F3ECE0 100%);
+    font-family: var(--font-ui);
+    color: var(--ink);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px 12px;
+  }
+
+  .stage-header {
+    text-align: center;
+    margin-bottom: 14px;
+    max-width: 440px;
+  }
+  .stage-header h1 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  .stage-header p {
+    margin: 4px 0 0;
+    font-size: 12px;
+    color: var(--ink-2);
+  }
+
+  .phone-shell {
+    width: 100%;
+    max-width: 408px;
+    height: 828px;
+    max-height: calc(100vh - 76px);
+    background: var(--cream);
+    border-radius: 46px;
+    border: 9px solid #2C2621;
+    box-shadow:
+      0 32px 70px rgba(61, 45, 32, 0.24),
+      0 8px 24px rgba(61, 45, 32, 0.12),
+      inset 0 0 0 1px rgba(255,255,255,0.6);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .dynamic-island {
+    width: 112px;
+    height: 28px;
+    background: #1B1714;
+    border-radius: 20px;
+    margin: 10px auto 4px;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 20;
+  }
+
+  .bg-glow-1, .bg-glow-2 {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(42px);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .bg-glow-1 {
+    width: 240px; height: 240px;
+    background: rgba(200, 107, 75, 0.10);
+    top: -40px; right: -70px;
+  }
+  .bg-glow-2 {
+    width: 220px; height: 220px;
+    background: rgba(106, 142, 120, 0.12);
+    bottom: 60px; left: -70px;
+  }
+
+  .screen-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px 18px 24px;
+    position: relative;
+    z-index: 2;
+    scrollbar-width: none;
+  }
+  .screen-scroll::-webkit-scrollbar { display: none; }
+
+  /* Top Bar */
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .top-title {
+    font-size: 24px;
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+  .top-sub {
+    font-size: 12px;
+    color: var(--ink-2);
+    font-weight: 500;
+    margin-top: 2px;
+  }
+
+  .lang-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 999px;
+    background: var(--card);
+    border: 1.2px solid var(--border);
+    box-shadow: 0 2px 6px rgba(61,45,32,0.06);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .lang-pill span {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 4px 8px;
+    border-radius: 999px;
+    color: var(--ink-2);
+    transition: all 0.18s ease;
+  }
+  .lang-pill span.active {
+    background: var(--spark);
+    color: #fff;
+  }
+
+  /* Tactile Cards & Buttons */
+  .card {
+    background: var(--card);
+    border: 1.2px solid var(--border);
+    border-radius: 22px;
+    padding: 15px;
+    box-shadow: 0 4px 12px rgba(61, 45, 32, 0.055);
+    margin-bottom: 13px;
+  }
+  .card-amber {
+    background: #FBF4E5;
+    border-color: rgba(223, 160, 66, 0.48);
+  }
+  .card-sage {
+    background: var(--calm-soft);
+    border-color: rgba(106, 142, 120, 0.42);
+  }
+
+  .section-label {
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+  }
+
+  .btn-tactile {
+    appearance: none;
+    border: none;
+    font-family: var(--font-ui);
+    font-size: 14px;
+    font-weight: 800;
+    padding: 12px 16px;
+    border-radius: 15px;
+    color: #fff;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: transform 0.08s ease, box-shadow 0.08s ease;
+    position: relative;
+    user-select: none;
+  }
+  .btn-tactile:active {
+    transform: translateY(3px);
+  }
+  .btn-spark { background: var(--spark); box-shadow: 0 4px 0 var(--spark-deep); }
+  .btn-spark:active { box-shadow: 0 1px 0 var(--spark-deep); }
+  .btn-sage { background: var(--calm); box-shadow: 0 4px 0 var(--calm-deep); }
+  .btn-sage:active { box-shadow: 0 1px 0 var(--calm-deep); }
+  .btn-flow { background: var(--flow); box-shadow: 0 4px 0 var(--flow-deep); }
+  .btn-flow:active { box-shadow: 0 1px 0 var(--flow-deep); }
+  .btn-amber { background: var(--recharge); color: var(--ink); box-shadow: 0 4px 0 var(--recharge-deep); }
+  .btn-amber:active { box-shadow: 0 1px 0 var(--recharge-deep); }
+  .btn-muted { background: var(--card-muted); color: var(--ink); box-shadow: 0 4px 0 var(--border); }
+  .btn-muted:active { box-shadow: 0 1px 0 var(--border); }
+
+  .energy-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 999px;
+  }
+  .e-calm { background: var(--calm-soft); color: var(--calm-deep); border: 1px solid rgba(106,142,120,0.34); }
+  .e-flow { background: var(--flow-soft); color: var(--flow-deep); border: 1px solid rgba(94,107,156,0.34); }
+  .e-spark { background: var(--spark-soft); color: var(--spark-deep); border: 1px solid rgba(200,107,75,0.34); }
+  .e-recharge { background: var(--recharge-soft); color: var(--recharge-deep); border: 1px solid rgba(223,160,66,0.38); }
+
+  /* Ribbon */
+  .ribbon {
+    display: flex;
+    gap: 4px;
+    height: 10px;
+    margin: 10px 0 8px;
+  }
+  .ribbon-seg {
+    border-radius: 5px;
+    height: 100%;
+    transition: width 0.3s ease, opacity 0.25s ease;
+  }
+
+  /* Timeline rows */
+  .tl-row {
+    display: flex;
+    align-items: stretch;
+    gap: 10px;
+    margin-bottom: 11px;
+  }
+  .tl-rail {
+    width: 40px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 4px;
+    flex-shrink: 0;
+  }
+  .tl-time {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink-2);
+    margin-bottom: 5px;
+  }
+  .tl-bar {
+    width: 5px;
+    flex: 1;
+    min-height: 36px;
+    border-radius: 4px;
+  }
+  .tl-card {
+    flex: 1;
+    background: var(--card);
+    border: 1.2px solid var(--border);
+    border-radius: 19px;
+    padding: 12px 13px;
+    box-shadow: 0 3px 10px rgba(61,45,32,0.05);
+    transition: opacity 0.2s ease;
+  }
+  .tl-card.done { opacity: 0.72; }
+  .check-circle {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    font-size: 13px;
+    font-weight: 900;
+    border: 1.5px solid transparent;
+    transition: transform 0.12s ease;
+  }
+  .check-circle:active { transform: scale(0.9); }
+
+  .mini-pill-btn {
+    border: none;
+    border-radius: 999px;
+    padding: 5px 10px;
+    font-size: 11.5px;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: var(--font-ui);
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  /* Tactile Rotary Dial */
+  .dial-stage {
+    position: relative;
+    width: 266px;
+    height: 266px;
+    margin: 4px auto 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    touch-action: none;
+    user-select: none;
+    cursor: grab;
+  }
+  .dial-stage:active { cursor: grabbing; }
+
+  .breath-halo {
+    position: absolute;
+    inset: -6px;
+    border-radius: 50%;
+    border: 10px solid rgba(200, 107, 75, 0.22);
+    opacity: 0;
+    transition: opacity 0.35s ease;
+    pointer-events: none;
+  }
+  .breath-halo.active {
+    opacity: 1;
+    animation: breatheRing 3.4s ease-in-out infinite;
+  }
+  @keyframes breatheRing {
+    0%, 100% { transform: scale(0.99); opacity: 0.45; }
+    50% { transform: scale(1.06); opacity: 0.95; }
+  }
+
+  .dial-shell {
+    width: 254px;
+    height: 254px;
+    border-radius: 50%;
+    background: linear-gradient(145deg, #FDF9F1, #E9DFCC);
+    box-shadow:
+      0 16px 32px rgba(61,45,32,0.16),
+      -6px -6px 16px rgba(255,255,255,0.85),
+      inset 0 0 0 2px rgba(255,255,255,0.75);
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .dial-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  .dial-puck {
+    width: 170px;
+    height: 170px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 25%, #FFFDF8, #EFE5D4);
+    border: 1.5px solid var(--border);
+    box-shadow: 0 8px 18px rgba(61,45,32,0.12);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    pointer-events: none;
+  }
+  .dial-notch {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 2px solid #fff;
+    box-shadow: 0 2px 5px rgba(61,45,32,0.35);
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    margin: -7px 0 0 -7px;
+  }
+  .dial-time {
+    font-family: var(--font-mono);
+    font-size: 36px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+    margin: 3px 0;
+  }
+  .dial-badge {
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  .quick-mins {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 7px;
+    margin-bottom: 12px;
+  }
+  .qm-btn {
+    border: 1.2px solid var(--border);
+    background: var(--card);
+    color: var(--ink-2);
+    font-family: var(--font-ui);
+    font-size: 12.5px;
+    font-weight: 800;
+    padding: 8px 0;
+    border-radius: 12px;
+    cursor: pointer;
+  }
+  .qm-btn.active {
+    color: #fff;
+    border-color: transparent;
+  }
+
+  .sound-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .sound-btn {
+    border: 1.2px solid var(--border);
+    background: rgba(244, 236, 224, 0.65);
+    border-radius: 14px;
+    padding: 10px;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-ui);
+    transition: all 0.15s ease;
+  }
+  .sound-btn.active {
+    color: #fff;
+    border-color: transparent;
+  }
+
+  /* Segment switch */
+  .seg-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+    background: var(--card);
+    border: 1.2px solid var(--border);
+    border-radius: 16px;
+    padding: 4px;
+    margin-bottom: 14px;
+  }
+  .seg-btn {
+    border: none;
+    background: transparent;
+    border-radius: 12px;
+    padding: 9px 6px;
+    font-family: var(--font-ui);
+    font-size: 12.5px;
+    font-weight: 800;
+    color: var(--ink-2);
+    cursor: pointer;
+  }
+  .seg-btn.active {
+    background: var(--flow);
+    color: #fff;
+  }
+
+  /* Thermal Paper Receipt */
+  .receipt-wrapper {
+    filter: drop-shadow(0 12px 22px rgba(61, 45, 32, 0.15));
+    margin: 8px 0 14px;
+  }
+  .receipt-tooth {
+    display: block;
+    width: 100%;
+    height: 10px;
+  }
+  .receipt-body {
+    padding: 12px 20px 14px;
+    font-family: var(--font-mono);
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+  .receipt-dashed {
+    border-top: 1.2px dashed rgba(44, 38, 33, 0.3);
+    margin: 11px 0;
+  }
+  .mood-stamp {
+    border: 1.8px dashed rgba(200, 107, 75, 0.78);
+    background: rgba(200, 107, 75, 0.08);
+    border-radius: 10px;
+    padding: 7px 10px;
+    text-align: center;
+    transform: rotate(-6deg);
+    flex-shrink: 0;
+  }
+  .barcode {
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+    gap: 2px;
+    height: 30px;
+    margin: 10px 8px 6px;
+    opacity: 0.82;
+  }
+
+  /* Insights 7-day chart */
+  .chart-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    height: 152px;
+    margin-top: 12px;
+  }
+  .chart-col {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    height: 100%;
+    justify-content: flex-end;
+  }
+  .chart-bar {
+    width: 100%;
+    border-radius: 8px;
+    min-height: 12px;
+    transition: height 0.35s ease;
+  }
+
+  /* Bottom Tab Bar */
+  .tab-bar {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    background: rgba(255, 253, 248, 0.94);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border);
+    padding: 7px 4px 16px;
+    position: relative;
+    z-index: 15;
+    flex-shrink: 0;
+  }
+  .tab-btn {
+    border: none;
+    background: transparent;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    color: var(--ink-3);
+    font-family: var(--font-ui);
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 3px 0;
+  }
+  .tab-btn .t-ico { font-size: 19px; line-height: 1; }
+  .tab-btn.active { color: var(--spark); }
+
+  /* Toast */
+  .toast {
+    position: absolute;
+    top: 48px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-16px);
+    background: rgba(44, 38, 33, 0.95);
+    color: var(--cream);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 9px 15px;
+    border-radius: 999px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.26s ease;
+    z-index: 40;
+    white-space: nowrap;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* Modal Overlay inside phone */
+  .modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(44, 38, 33, 0.42);
+    backdrop-filter: blur(4px);
+    z-index: 50;
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-sheet {
+    width: 100%;
+    max-height: 86%;
+    overflow-y: auto;
+    background: var(--cream);
+    border-radius: 26px 26px 0 0;
+    padding: 18px 18px 26px;
+    box-shadow: 0 -10px 30px rgba(0,0,0,0.18);
+  }
+  .input-field {
+    width: 100%;
+    border: 1.2px solid var(--border);
+    background: var(--card);
+    border-radius: 13px;
+    padding: 11px 13px;
+    font-family: var(--font-ui);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+    outline: none;
+  }
+  .input-field:focus { border-color: var(--spark); }
+
+  .flex-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .flex-row { display: flex; align-items: center; gap: 8px; }
+</style>
+</head>
+<body>
+
+<div class="stage-header">
+  <h1>PulseBlock · 慢屿专注</h1>
+  <p>Anti-Anxiety ADHD Visual Time-Blocking · Tactile Rotary Dial · Thermal Receipt</p>
+</div>
+
+<div class="phone-shell">
+  <div class="dynamic-island"></div>
+  <div class="bg-glow-1"></div>
+  <div class="bg-glow-2"></div>
+
+  <div id="toast" class="toast"></div>
+  <div id="screen" class="screen-scroll"></div>
+
+  <nav class="tab-bar" id="tabBar"></nav>
+
+  <div id="modalBackdrop" class="modal-backdrop" onclick="if(event.target===this) closeModal()">
+    <div id="modalSheet" class="modal-sheet"></div>
+  </div>
+</div>
+
+<script>
+// ==================== BILINGUAL & DESIGN DATA ====================
+const ENERGY = {
+  calm:     { en: 'Calm',     zh: '沉静', icon: '🌿', color: '#6A8E78', deep: '#4E6E5A', soft: '#EAF2EC' },
+  flow:     { en: 'Flow',     zh: '心流', icon: '✨', color: '#5E6B9C', deep: '#46517A', soft: '#EBEEF7' },
+  spark:    { en: 'Spark',    zh: '灵感', icon: '🔥', color: '#C86B4B', deep: '#9F4E32', soft: '#F9ECE6' },
+  recharge: { en: 'Recharge', zh: '回血', icon: '☀️', color: '#DFA042', deep: '#B57C26', soft: '#FBF3E2' }
+};
+
+const MOODS = {
+  steady:      { emoji: '🌿', en: 'STEADY FLOW',    zh: '稳步推进', affEn: 'You showed up block by block. Progress counts even when it feels quiet.', affZh: '你一块一块稳稳搭好了今天。安静的前进，同样熠熠生辉。' },
+  gentle:      { emoji: '☀️', en: 'GENTLE PACE',    zh: '温柔慢行', affEn: 'Zero guilt today. Moving gently is still moving forward.', affZh: '今天零内耗。温柔地往前挪一步，也是了不起的推进。' },
+  sparked:     { emoji: '✨', en: 'CREATIVE SPARK', zh: '灵感在线', affEn: 'Your curious mind lit up today. Rest well so tomorrow stays bright.', affZh: '今天的好奇心点亮了好多瞬间。好好休息，让明天继续发光。' },
+  softLanding: { emoji: '🌙', en: 'SOFT LANDING',   zh: '平安着陆', affEn: 'You made it through the day. Put down the rest—you did enough.', affZh: '你稳稳度过了今天。把没做完的先放下，你已经足够棒了。' }
+};
+
+const PAPERS = {
+  classicCream: { en: 'Ivory Thermal', zh: '经典热敏白', bg: '#FFFDF8', ink: '#2C2621' },
+  sageTint:     { en: 'Sage Paper',    zh: '清浅鼠尾草', bg: '#F3F8F4', ink: '#233329' },
+  warmKraft:    { en: 'Warm Sand',     zh: '复古暖米纸', bg: '#FBF4E7', ink: '#3A2B1F' }
+};
+
+const SOUNDSCAPES = [
+  { id: 'off',        icon: '🔇', en: 'Silence',     zh: '静音',     subEn: 'Natural room quiet', subZh: '保留自然静谧', energy: 'calm' },
+  { id: 'pinkRain',   icon: '🌧️', en: 'Pink Rain',   zh: '粉噪细雨', subEn: 'Soft textured rain', subZh: '轻柔粉噪细雨', energy: 'flow' },
+  { id: 'brownNoise', icon: '🌊', en: 'Brown Noise', zh: '暖褐噪',   subEn: 'ADHD brain blanket', subZh: '低频包裹感',   energy: 'spark' },
+  { id: 'lofiDrone',  icon: '〰️', en: 'Lo-Fi Drone', zh: '柔光低音', subEn: 'Breathing synth pad', subZh: '柔和模拟呼吸音', energy: 'recharge' }
+];
+
+const MICRO_STEPS = [
+  { icon: '✨', energy: 'spark',    en: 'Open Just One Tab & Title It',         zh: '只打开一个页面，写下标题',   subEn: "You don't need to finish—just touch the starting line for 2 minutes.", subZh: '不需要做完，只要轻轻触碰起跑线 2 分钟就好。' },
+  { icon: '🌿', energy: 'calm',     en: 'Drink 3 Sips of Water & Breathe',      zh: '喝三口温水，放慢呼吸',       subEn: 'Reset a racing nervous system before picking your tiniest block.', subZh: '先把紧绷的神经松下来，再选最小的一块积木。' },
+  { icon: '✏️', energy: 'flow',     en: 'Write One Intentionally Messy Line',   zh: '故意写一句粗糙的草稿',       subEn: 'A bad draft beats a blank page every single time.', subZh: '完美主义最容易卡壳，先写一句“丑草稿”就赢了。' },
+  { icon: '☀️', energy: 'recharge', en: 'Clear 3 Items From Your Desk',         zh: '把桌面上的 3 件杂物归位',     subEn: 'Visual clutter drains working memory. Create a tiny calm island.', subZh: '视线里的杂乱会消耗工作记忆，先清出一小片留白。' },
+  { icon: '✉️', energy: 'calm',     en: 'Reply to Just One Short Message',      zh: '只回复一条最短的消息',       subEn: 'Close one small open loop for instant calm relief.', subZh: '关掉一个微小的待办循环，立刻收获轻松感。' }
+];
+
+const ROUTINE_PACKS = [
+  {
+    id: 'gentle-morning', accent: 'recharge', icon: '☀️',
+    en: 'ADHD Gentle Morning', zh: 'ADHD 温柔晨间启动',
+    tagEn: 'Zero-friction runway from wake-up to first focus win', tagZh: '低阻力丝滑开机，摆脱早起拖延与大脑卡壳',
+    blocks: [
+      { en: 'Water & Sunlight', zh: '喝水与晒光 5 分钟', noteEn: 'Open curtains, 1 glass water', noteZh: '拉开窗帘喝温水', start: 510, dur: 5, energy: 'recharge', icon: '☀️' },
+      { en: 'Desk Reset & Coffee', zh: '清理桌面与热饮', noteEn: 'Clear 3 items for visual calm', noteZh: '移走3件杂物留白', start: 520, dur: 15, energy: 'calm', icon: '☕' },
+      { en: 'One Ugly First Draft', zh: '允许不完美的初稿', noteEn: 'Start with 2-min ignition', noteZh: '用2分钟无痛启动', start: 545, dur: 25, energy: 'spark', icon: '🎨' },
+      { en: 'Quick Inbox Triage', zh: '轻量清空收件箱', noteEn: 'Reply 3 urgent, park the rest', noteZh: '回3条重要消息', start: 580, dur: 20, energy: 'calm', icon: '✉️' }
+    ]
+  },
+  {
+    id: 'deep-work', accent: 'flow', icon: '✨',
+    en: 'Deep Work 90m', zh: '90分钟深度创作流',
+    tagEn: 'Two sculpted focus blocks cushioned by a true breather', tagZh: '两段黄金沉浸块，中间嵌入呼吸回血',
+    blocks: [
+      { en: 'Deep Flow Block I', zh: '深度创作第一段', noteEn: 'Single tab + Warm Brown Noise', noteZh: '单窗口 + 暖褐白噪', start: 600, dur: 45, energy: 'flow', icon: '✨' },
+      { en: 'Screen-Free Walk', zh: '离屏散步与远眺', noteEn: 'Let diffuse thinking connect dots', noteZh: '发呆15分钟让灵感连线', start: 650, dur: 15, energy: 'recharge', icon: '🚶' },
+      { en: 'Deep Flow Block II', zh: '深度打磨第二段', noteEn: 'Polish one tangible milestone', noteZh: '收尾产出一个可见成果', start: 670, dur: 45, energy: 'flow', icon: '🎨' }
+    ]
+  },
+  {
+    id: 'exam-sprint', accent: 'spark', icon: '📖',
+    en: 'Exam Study Sprint', zh: '考试复习轻冲刺',
+    tagEn: 'Active recall cycles paced to avoid study fatigue', tagZh: '主动回忆短节奏，告别久坐走神与焦虑',
+    blocks: [
+      { en: 'Chapter Skim & Map', zh: '章节速览画框架', noteEn: 'Highlight 5 anchor concepts', noteZh: '圈出5个核心锚点', start: 840, dur: 15, energy: 'calm', icon: '📖' },
+      { en: 'Practice Problem Set', zh: '真题手感实战', noteEn: 'Test recall without judgement', noteZh: '做错就是发现宝藏', start: 860, dur: 30, energy: 'spark', icon: '🔥' },
+      { en: 'Stretch & Hydrate', zh: '起身拉伸与补水', noteEn: 'Roll shoulders, 5 slow breaths', noteZh: '活动肩颈深呼吸', start: 895, dur: 15, energy: 'recharge', icon: '🚶' },
+      { en: 'Error Review Flash', zh: '错题复盘与口述', noteEn: 'Explain tough ideas simply', noteZh: '用大白话讲给自己听', start: 915, dur: 25, energy: 'flow', icon: '💡' }
+    ]
+  },
+  {
+    id: 'evening-unwind', accent: 'calm', icon: '🌙',
+    en: 'Evening Unwind', zh: '夜间减速卸压仪式',
+    tagEn: 'Close open mental loops and print your daily receipt', tagZh: '清空大脑待办缓存，印好小票安心入眠',
+    blocks: [
+      { en: 'Brain Dump & Receipt', zh: '大脑清仓与今日小票', noteEn: 'Park worries, celebrate today', noteZh: '杂念暂存，夸夸自己', start: 1230, dur: 15, energy: 'calm', icon: '🧾' },
+      { en: 'Warm Shower & Tea', zh: '热水澡与热茶', noteEn: 'Signal safety to rest', noteZh: '发送“可以下班”信号', start: 1250, dur: 15, energy: 'recharge', icon: '☕' },
+      { en: 'Paper Book & Soft Light', zh: '暖灯纸质阅读', noteEn: '10 cozy pages with Pink Rain', noteZh: '伴粉噪细雨翻10页书', start: 1275, dur: 15, energy: 'calm', icon: '🌙' }
+    ]
+  }
+];
+
+function makeInitialState() {
+  return {
+    lang: (navigator.language || '').toLowerCase().startsWith('zh') ? 'zh' : 'en',
+    tab: 'timeline',
+    parkSeg: 'lot',
+    soundEnabled: true,
+    selectedMood: 'steady',
+    selectedPaper: 'classicCream',
+    selectedPlan: 'yearly',
+    streakDays: 5,
+    microIdx: 0,
+    blocks: [
+      { id: 'b1', en: 'Morning Ritual', zh: '晨间慢启仪式', noteEn: 'Warm water, open blinds, 1 kind intention', noteZh: '一杯温水、拉开窗帘，定下温柔意图', start: 510, dur: 15, energy: 'calm', icon: '☕', done: true },
+      { id: 'b2', en: 'Deep Creative Sprint', zh: '深度创作冲刺', noteEn: 'Single focus tab + Warm Brown Noise', noteZh: '单窗口沉浸 + 暖褐白噪屏蔽杂念', start: 555, dur: 45, energy: 'flow', icon: '🎨', done: true },
+      { id: 'b3', en: 'Walk & Stretch', zh: '午间漫步与拉伸', noteEn: 'Step away from screens for fresh sunlight', noteZh: '离开屏幕15分钟，晒晒太阳松松肩', start: 690, dur: 15, energy: 'recharge', icon: '🚶', done: false },
+      { id: 'b4', en: 'Inbox Sweep', zh: '轻量清空收件箱', noteEn: 'Clear top 5 messages; park the rest', noteZh: '只处理最紧要的5条，其余进暂存箱', start: 840, dur: 25, energy: 'spark', icon: '✉️', done: false },
+      { id: 'b5', en: 'Wind-Down', zh: '晚间减速放空', noteEn: 'Review your daily receipt & exhale', noteZh: '打印今日专注小票，温柔合上今天', start: 1230, dur: 20, energy: 'calm', icon: '🌙', done: false }
+    ],
+    thoughts: [
+      { id: 't1', text: 'Buy oat milk & ceremonial matcha / 周末补货燕麦奶和抹茶粉', energy: 'calm', dur: 15 },
+      { id: 't2', text: 'Sketch minimal poster idea / 画一张极简海报草图', energy: 'spark', dur: 25 },
+      { id: 't3', text: 'Reply to Maya’s coffee invite / 回复朋友约咖啡的留言', energy: 'recharge', dur: 5 }
+    ],
+    sessions: [
+      { id: 's1', en: 'Morning Ritual', zh: '晨间慢启仪式', mins: 15, energy: 'calm', time: '08:45', ignition: false },
+      { id: 's2', en: 'Deep Creative Sprint', zh: '深度创作冲刺', mins: 45, energy: 'flow', time: '10:00', ignition: false }
+    ],
+    priorHistory: [
+      { en: 'Mon', zh: '周一', mins: 45 },
+      { en: 'Tue', zh: '周二', mins: 70 },
+      { en: 'Wed', zh: '周三', mins: 55 },
+      { en: 'Thu', zh: '周四', mins: 90 },
+      { en: 'Fri', zh: '周五', mins: 65 },
+      { en: 'Sat', zh: '周六', mins: 50 }
+    ],
+    timer: {
+      selectedMinutes: 25,
+      totalSeconds: 1500,
+      remainingSeconds: 1500,
+      isRunning: false,
+      isPaused: false,
+      isIgnition: false,
+      showIgnitionOffer: false,
+      showCelebration: false,
+      lastLogged: 0,
+      chainMins: 0,
+      activeBlockId: null,
+      titleEn: 'Deep Focus Block',
+      titleZh: '此刻沉浸专注',
+      energy: 'spark',
+      soundscape: 'off'
+    }
+  };
+}
+
+let state = makeInitialState();
+let timerInterval = null;
+let toastTimeout = null;
+
+function t(en, zh) { return state.lang === 'zh' ? zh : en; }
+function fmtMin(m) {
+  const h = Math.floor(m / 60), mm = m % 60;
+  return String(h).padStart(2, '0') + ':' + String(mm).padStart(2, '0');
+}
+function fmtClock(sec) {
+  const m = Math.floor(sec / 60), s = sec % 60;
+  return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+}
+function nowHHMM() {
+  const d = new Date();
+  return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+}
+function totalCalmToday() {
+  return state.sessions.reduce((a, b) => a + b.mins, 0);
+}
+function energyDist() {
+  const map = { calm: 0, flow: 0, spark: 0, recharge: 0 };
+  state.sessions.forEach(s => map[s.energy] = (map[s.energy] || 0) + s.mins);
+  return map;
+}
+function showToast(en, zh) {
+  const el = document.getElementById('toast');
+  el.textContent = '✦ ' + t(en, zh);
+  el.classList.add('show');
+  clearTimeout(toastTimeout);
+  toastTimeout = setTimeout(() => el.classList.remove('show'), 2300);
+}
+
+// ==================== WEB AUDIO SYNTHESIZER (TICKS + SOUNDSCAPES) ====================
+let audioCtx = null;
+let ambientNodes = [];
+
+function ensureAudio() {
+  if (!state.soundEnabled) return null;
+  if (!audioCtx) {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return null;
+    audioCtx = new Ctx();
+  }
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  return audioCtx;
+}
+
+function playMechanicalTick(major = false) {
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = 'triangle';
+  osc.frequency.setValueAtTime(major ? 1320 : 980, now);
+  osc.frequency.exponentialRampToValueAtTime(major ? 320 : 400, now + (major ? 0.022 : 0.014));
+  gain.gain.setValueAtTime(major ? 0.14 : 0.08, now);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + (major ? 0.024 : 0.016));
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(now);
+  osc.stop(now + 0.03);
+}
+
+function playChime(notes = [392, 493.88, 587.33, 783.99]) {
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  notes.forEach((freq, i) => {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, now + i * 0.09);
+    gain.gain.setValueAtTime(0.001, now + i * 0.09);
+    gain.gain.linearRampToValueAtTime(0.11, now + i * 0.09 + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.36);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now + i * 0.09);
+    osc.stop(now + i * 0.09 + 0.4);
+  });
+}
+
+function stopAmbientAudio() {
+  ambientNodes.forEach(n => {
+    try { n.stop && n.stop(); } catch(e) {}
+    try { n.disconnect && n.disconnect(); } catch(e) {}
+  });
+  ambientNodes = [];
+}
+
+function startAmbientAudio(type) {
+  stopAmbientAudio();
+  if (type === 'off' || !state.soundEnabled) return;
+  const ctx = ensureAudio();
+  if (!ctx) return;
+
+  const master = ctx.createGain();
+  master.gain.setValueAtTime(0.001, ctx.currentTime);
+  master.gain.linearRampToValueAtTime(type === 'lofiDrone' ? 0.12 : 0.18, ctx.currentTime + 0.35);
+  master.connect(ctx.destination);
+  ambientNodes.push(master);
+
+  if (type === 'brownNoise' || type === 'pinkRain') {
+    const len = ctx.sampleRate * 4;
+    const buffer = ctx.createBuffer(1, len, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    if (type === 'brownNoise') {
+      let last = 0;
+      for (let i = 0; i < len; i++) {
+        const w = Math.random() * 2 - 1;
+        last = (last + 0.024 * w) / 1.024;
+        data[i] = Math.max(-1, Math.min(1, last * 3.0));
+      }
+    } else {
+      let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0;
+      for (let i = 0; i < len; i++) {
+        const w = Math.random() * 2 - 1;
+        b0 = 0.99886*b0 + w*0.0555179;
+        b1 = 0.99332*b1 + w*0.0750759;
+        b2 = 0.96900*b2 + w*0.1538520;
+        b3 = 0.86650*b3 + w*0.3104856;
+        b4 = 0.55000*b4 + w*0.5329522;
+        b5 = -0.7616*b5 - w*0.0168980;
+        data[i] = (b0+b1+b2+b3+b4+b5+b6+w*0.5362) * 0.09;
+        b6 = w * 0.115926;
+      }
+    }
+    const src = ctx.createBufferSource();
+    src.buffer = buffer;
+    src.loop = true;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = type === 'brownNoise' ? 420 : 1800;
+    src.connect(filter);
+    filter.connect(master);
+    src.start();
+    ambientNodes.push(src, filter);
+  } else if (type === 'lofiDrone') {
+    const freqs = [130.81, 196.0, 246.94];
+    const lfo = ctx.createOscillator();
+    const lfoGain = ctx.createGain();
+    lfo.frequency.value = 0.15;
+    lfoGain.gain.value = 0.04;
+    lfo.connect(lfoGain);
+    lfoGain.connect(master.gain);
+    lfo.start();
+    ambientNodes.push(lfo, lfoGain);
+
+    freqs.forEach((f, idx) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = f;
+      g.gain.value = idx === 0 ? 0.5 : (idx === 1 ? 0.3 : 0.16);
+      osc.connect(g);
+      g.connect(master);
+      osc.start();
+      ambientNodes.push(osc, g);
+    });
+  }
+}
+
+// ==================== TIMER ENGINE ====================
+function startTimerLoop() {
+  clearInterval(timerInterval);
+  timerInterval = setInterval(() => {
+    if (!state.timer.isRunning) return;
+    if (state.timer.remainingSeconds > 1) {
+      state.timer.remainingSeconds -= 1;
+      if (state.tab === 'focus') updateDialLiveDom();
+    } else {
+      completeCurrentCountdown();
+    }
+  }, 1000);
+}
+
+function completeCurrentCountdown() {
+  clearInterval(timerInterval);
+  state.timer.remainingSeconds = 0;
+  state.timer.isRunning = false;
+  state.timer.isPaused = false;
+  stopAmbientAudio();
+  playChime();
+
+  if (state.timer.isIgnition) {
+    state.timer.showIgnitionOffer = true;
+  } else {
+    const mins = Math.max(1, Math.round(state.timer.totalSeconds / 60) + state.timer.chainMins);
+    logSession(state.timer.titleEn, state.timer.titleZh, mins, state.timer.energy, state.timer.activeBlockId, false);
+    state.timer.lastLogged = mins;
+    state.timer.chainMins = 0;
+    state.timer.totalSeconds = state.timer.selectedMinutes * 60;
+    state.timer.remainingSeconds = state.timer.totalSeconds;
+    state.timer.showCelebration = true;
+  }
+  render();
+}
+
+function logSession(en, zh, mins, energy, blockId, ignition) {
+  state.sessions.push({
+    id: 's-' + Date.now(),
+    en, zh, mins, energy, time: nowHHMM(), ignition
+  });
+  if (blockId) {
+    const b = state.blocks.find(x => x.id === blockId);
+    if (b) b.done = true;
+  }
+  showToast(`+${mins}m logged to Daily Receipt`, `+${mins}分钟 已写入今日小票`);
+}
+
+function startBlockNow(id) {
+  const b = state.blocks.find(x => x.id === id);
+  if (!b) return;
+  clearInterval(timerInterval);
+  state.timer.activeBlockId = b.id;
+  state.timer.titleEn = b.en;
+  state.timer.titleZh = b.zh;
+  state.timer.energy = b.energy;
+  state.timer.selectedMinutes = Math.max(2, Math.min(90, b.dur));
+  state.timer.totalSeconds = state.timer.selectedMinutes * 60;
+  state.timer.remainingSeconds = state.timer.totalSeconds;
+  state.timer.isIgnition = false;
+  state.timer.showIgnitionOffer = false;
+  state.timer.showCelebration = false;
+  state.timer.chainMins = 0;
+  state.timer.isRunning = true;
+  state.timer.isPaused = false;
+  if (state.timer.soundscape !== 'off') startAmbientAudio(state.timer.soundscape);
+  playMechanicalTick(true);
+  startTimerLoop();
+  state.tab = 'focus';
+  render();
+}
+
+function launchTwoMinIgnition(titleEn, titleZh, energy) {
+  clearInterval(timerInterval);
+  if (titleEn) {
+    state.timer.titleEn = titleEn;
+    state.timer.titleZh = titleZh;
+  }
+  if (energy) state.timer.energy = energy;
+  state.timer.selectedMinutes = 2;
+  state.timer.totalSeconds = 120;
+  state.timer.remainingSeconds = 120;
+  state.timer.isIgnition = true;
+  state.timer.isRunning = true;
+  state.timer.isPaused = false;
+  state.timer.showIgnitionOffer = false;
+  state.timer.showCelebration = false;
+  state.timer.chainMins = 0;
+  if (state.timer.soundscape !== 'off') startAmbientAudio(state.timer.soundscape);
+  playChime([440, 554.37, 659.25]);
+  startTimerLoop();
+  state.tab = 'focus';
+  closeModal();
+  render();
+}
+
+function keepRolling15() {
+  state.timer.chainMins += 2;
+  state.timer.showIgnitionOffer = false;
+  state.timer.isIgnition = false;
+  state.timer.selectedMinutes = 15;
+  state.timer.totalSeconds = 900;
+  state.timer.remainingSeconds = 900;
+  state.timer.isRunning = true;
+  state.timer.isPaused = false;
+  if (state.timer.soundscape !== 'off') startAmbientAudio(state.timer.soundscape);
+  playChime([523.25, 659.25]);
+  startTimerLoop();
+  render();
+}
+
+function celebrateIgnitionStop() {
+  state.timer.showIgnitionOffer = false;
+  const mins = Math.max(2, state.timer.chainMins + 2);
+  logSession(state.timer.titleEn, state.timer.titleZh, mins, state.timer.energy, state.timer.activeBlockId, true);
+  state.timer.lastLogged = mins;
+  state.timer.chainMins = 0;
+  state.timer.isIgnition = false;
+  state.timer.selectedMinutes = 15;
+  state.timer.totalSeconds = 900;
+  state.timer.remainingSeconds = 900;
+  state.timer.showCelebration = true;
+  render();
+}
+
+// ==================== ACTIONS ====================
+function toggleLang() {
+  state.lang = state.lang === 'en' ? 'zh' : 'en';
+  playMechanicalTick(false);
+  render();
+}
+
+function toggleBlockDone(id) {
+  const b = state.blocks.find(x => x.id === id);
+  if (!b) return;
+  b.done = !b.done;
+  if (b.done) {
+    const exists = state.sessions.some(s => s.en === b.en && s.mins === b.dur);
+    if (!exists) {
+      logSession(b.en, b.zh, b.dur, b.energy, b.id, b.dur <= 2);
+    }
+    playChime();
+  } else {
+    playMechanicalTick(false);
+  }
+  render();
+}
+
+function setDialMinutes(m) {
+  if (state.timer.isRunning || state.timer.isPaused) return;
+  const clamped = Math.max(2, Math.min(90, m));
+  if (clamped !== state.timer.selectedMinutes) {
+    state.timer.selectedMinutes = clamped;
+    state.timer.totalSeconds = clamped * 60;
+    state.timer.remainingSeconds = clamped * 60;
+    state.timer.isIgnition = clamped === 2;
+    playMechanicalTick(clamped % 5 === 0);
+  }
+}
+
+function selectSoundscape(id) {
+  state.timer.soundscape = id;
+  if (id === 'off') {
+    stopAmbientAudio();
+  } else {
+    startAmbientAudio(id);
+  }
+  playMechanicalTick(false);
+  render();
+}
+
+function parkThoughtAction(text, energy = 'calm', dur = 15) {
+  const clean = (text || '').trim();
+  if (!clean) return;
+  state.thoughts.unshift({ id: 't-' + Date.now(), text: clean, energy, dur });
+  playMechanicalTick(true);
+  showToast('Parked safely — mind stays clear', '已安全暂存，大脑恢复轻盈');
+  render();
+}
+
+function convertThought(id) {
+  const idx = state.thoughts.findIndex(x => x.id === id);
+  if (idx < 0) return;
+  const th = state.thoughts[idx];
+  const sorted = [...state.blocks].sort((a,b) => a.start - b.start);
+  const lastEnd = sorted.length ? sorted[sorted.length-1].start + sorted[sorted.length-1].dur : 600;
+  const start = Math.min(22*60, Math.ceil(lastEnd / 15) * 15);
+  state.blocks.push({
+    id: 'b-' + Date.now(),
+    en: th.text, zh: th.text,
+    noteEn: 'From Parking Lot', noteZh: '来自灵感暂存箱',
+    start, dur: th.dur, energy: th.energy, icon: ENERGY[th.energy].icon, done: false
+  });
+  state.thoughts.splice(idx, 1);
+  playChime([523.25, 659.25]);
+  showToast('Turned into a time block!', '已转为今日时间积木！');
+  render();
+}
+
+function dismissThought(id) {
+  state.thoughts = state.thoughts.filter(x => x.id !== id);
+  playMechanicalTick(false);
+  showToast('Let go gently', '已轻轻放下');
+  render();
+}
+
+function applyPack(packId, replace) {
+  const pack = ROUTINE_PACKS.find(p => p.id === packId);
+  if (!pack) return;
+  const fresh = pack.blocks.map((b, i) => ({
+    id: 'pk-' + Date.now() + '-' + i,
+    en: b.en, zh: b.zh, noteEn: b.noteEn, noteZh: b.noteZh,
+    start: b.start, dur: b.dur, energy: b.energy, icon: b.icon, done: false
+  }));
+  state.blocks = replace ? fresh : [...state.blocks, ...fresh];
+  state.tab = 'timeline';
+  playChime();
+  showToast(`Loaded "${pack.en}"`, `已载入「${pack.zh}」`);
+  render();
+}
+
+// ==================== MODALS ====================
+function openModal(html) {
+  document.getElementById('modalSheet').innerHTML = html;
+  document.getElementById('modalBackdrop').classList.add('open');
+}
+function closeModal() {
+  document.getElementById('modalBackdrop').classList.remove('open');
+}
+
+function openMicroStepModal() {
+  const p = MICRO_STEPS[state.microIdx % MICRO_STEPS.length];
+  const e = ENERGY[p.energy];
+  openModal(`
+    <div class="flex-between" style="margin-bottom:14px;">
+      <span class="section-label">${t('Melt Paralysis · 2-Min Step', '告别启动卡壳 · 2分钟微步骤')}</span>
+      <button onclick="closeModal()" style="border:none;background:none;font-size:18px;cursor:pointer;color:var(--ink-2)">✕</button>
+    </div>
+    <div style="text-align:center;padding:8px 4px 14px;">
+      <div style="width:76px;height:76px;margin:0 auto 12px;border-radius:50%;background:${e.soft};border:2px solid ${e.color}55;display:flex;align-items:center;justify-content:center;font-size:32px;">${p.icon}</div>
+      <div style="font-size:20px;font-weight:800;margin-bottom:8px;">${t(p.en, p.zh)}</div>
+      <div style="font-size:13.5px;color:var(--ink-2);line-height:1.5;">${t(p.subEn, p.subZh)}</div>
+    </div>
+    <button class="btn-tactile btn-spark" style="width:100%;margin-bottom:10px;" onclick="launchTwoMinIgnition('${p.en.replace(/'/g,"\\'")}', '${p.zh.replace(/'/g,"\\'")}', '${p.energy}')">
+      🔥 ${t('Start 2-Min Ignition Now', '立刻启动 2 分钟微专注')}
+    </button>
+    <button class="btn-tactile btn-muted" style="width:100%;" onclick="state.microIdx++; playMechanicalTick(false); openMicroStepModal()">
+      ↻ ${t('Pick Another Gentle Step', '换一个更轻松的小步骤')}
+    </button>
+  `);
+}
+
+let editorDraft = { id: null, title: '', note: '', dur: 25, start: 600, energy: 'flow' };
+function openBlockEditor(id = null) {
+  if (id) {
+    const b = state.blocks.find(x => x.id === id);
+    editorDraft = { id: b.id, title: t(b.en, b.zh), note: t(b.noteEn, b.noteZh), dur: b.dur, start: b.start, energy: b.energy };
+  } else {
+    editorDraft = { id: null, title: '', note: '', dur: 25, start: 630, energy: 'flow' };
+  }
+  renderBlockEditorModal();
+}
+
+function renderBlockEditorModal() {
+  const durs = [5, 15, 25, 45, 60];
+  openModal(`
+    <div class="flex-between" style="margin-bottom:14px;">
+      <strong style="font-size:16px;">${editorDraft.id ? t('Edit Time Block', '编辑时间积木') : t('New Time Block', '新建时间积木')}</strong>
+      <button onclick="closeModal()" style="border:none;background:none;font-size:18px;cursor:pointer;color:var(--ink-2)">✕</button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <input id="edTitle" class="input-field" placeholder="${t('e.g., Sketch homepage layout', '例如：画完首页草图')}" value="${editorDraft.title.replace(/"/g,'&quot;')}" oninput="editorDraft.title=this.value" />
+      <input id="edNote" class="input-field" placeholder="${t('Gentle first cue (optional)', '温柔提示或第一步微动作（可选）')}" value="${editorDraft.note.replace(/"/g,'&quot;')}" oninput="editorDraft.note=this.value" />
+      <div>
+        <div class="section-label" style="margin-bottom:6px;">${t('Duration', '时长积木')}</div>
+        <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;">
+          ${durs.map(m => `<button class="qm-btn ${editorDraft.dur===m?'active':''}" style="${editorDraft.dur===m?`background:${ENERGY[editorDraft.energy].color}`:''}" onclick="editorDraft.dur=${m};playMechanicalTick(false);renderBlockEditorModal()">${m}${t('m','分')}</button>`).join('')}
+        </div>
+      </div>
+      <div>
+        <div class="section-label" style="margin-bottom:6px;">${t('Energy Color Tag', '能量色彩标签')}</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          ${Object.keys(ENERGY).map(k => {
+            const e = ENERGY[k]; const act = editorDraft.energy === k;
+            return `<button onclick="editorDraft.energy='${k}';playMechanicalTick(false);renderBlockEditorModal()" style="border:1.2px solid ${e.color}66;border-radius:13px;padding:9px;text-align:left;cursor:pointer;font-family:var(--font-ui);font-weight:800;font-size:13px;background:${act?e.color:e.soft};color:${act?'#fff':e.deep};">${e.icon} ${t(e.en,e.zh)}</button>`;
+          }).join('')}
+        </div>
+      </div>
+      <button class="btn-tactile btn-spark" style="width:100%;background:${ENERGY[editorDraft.energy].color};box-shadow:0 4px 0 ${ENERGY[editorDraft.energy].deep}" onclick="saveEditorBlock()">
+        ${editorDraft.id ? t('Save Changes', '保存修改') : t('Place Block in Today', '放入今日时间轴')}
+      </button>
+      ${editorDraft.id ? `<button onclick="deleteEditorBlock('${editorDraft.id}')" style="border:none;background:none;color:var(--spark-deep);font-weight:800;font-size:13px;padding:6px;cursor:pointer;">🗑 ${t('Delete Block', '删除该积木')}</button>` : ''}
+    </div>
+  `);
+}
+
+function saveEditorBlock() {
+  const title = (editorDraft.title || '').trim();
+  if (!title) return;
+  const note = (editorDraft.note || '').trim();
+  if (editorDraft.id) {
+    const b = state.blocks.find(x => x.id === editorDraft.id);
+    if (b) {
+      b.en = title; b.zh = title; b.noteEn = note; b.noteZh = note;
+      b.dur = editorDraft.dur; b.energy = editorDraft.energy; b.icon = ENERGY[editorDraft.energy].icon;
+    }
+    showToast('Block updated', '积木已更新');
+  } else {
+    const sorted = [...state.blocks].sort((a,b) => a.start - b.start);
+    const start = sorted.length ? Math.min(22*60, sorted[sorted.length-1].start + sorted[sorted.length-1].dur + 15) : 600;
+    state.blocks.push({
+      id: 'b-' + Date.now(), en: title, zh: title, noteEn: note, noteZh: note,
+      start, dur: editorDraft.dur, energy: editorDraft.energy, icon: ENERGY[editorDraft.energy].icon, done: false
+    });
+    showToast('Block placed in today', '已将积木放入今日节奏');
+  }
+  playMechanicalTick(true);
+  closeModal();
+  render();
+}
+
+function deleteEditorBlock(id) {
+  state.blocks = state.blocks.filter(x => x.id !== id);
+  closeModal();
+  showToast('Block removed gently', '已轻轻移除积木');
+  render();
+}
+
+function openQuickParkModal() {
+  openModal(`
+    <div class="flex-between" style="margin-bottom:10px;">
+      <strong style="font-size:16px;">📥 ${t('Park Intrusive Thought', '暂存突发杂念')}</strong>
+      <button onclick="closeModal()" style="border:none;background:none;font-size:18px;cursor:pointer;color:var(--ink-2)">✕</button>
+    </div>
+    <p style="font-size:12.5px;color:var(--ink-2);margin:0 0 12px;">${t('Drop it safely here so your focus timer never gets derailed.', '把突然冒出的念头放进这里，等会儿再处理，现在继续安心专注。')}</p>
+    <input id="quickParkInput" class="input-field" placeholder="${t('e.g., Water plants, reply to email...', '例如：给绿植浇水、回一封邮件...')}" style="margin-bottom:12px;" />
+    <button class="btn-tactile btn-flow" style="width:100%;" onclick="parkThoughtAction(document.getElementById('quickParkInput').value); closeModal();">
+      ${t('Park & Return to Focus', '安全暂存，回到专注')}
+    </button>
+  `);
+  setTimeout(() => document.getElementById('quickParkInput')?.focus(), 50);
+}
+
+// ==================== HIGH-RES THERMAL RECEIPT PNG DOWNLOAD ====================
+function downloadReceiptPNG() {
+  const paper = PAPERS[state.selectedPaper];
+  const mood = MOODS[state.selectedMood];
+  const dist = energyDist();
+  const total = totalCalmToday();
+  const sessions = state.sessions;
+
+  const scale = 2;
+  const W = 420;
+  const cardW = 352;
+  const padX = (W - cardW) / 2;
+  const itemRowH = 44;
+  const bodyH = 420 + Math.max(1, sessions.length) * itemRowH;
+  const H = bodyH + 76;
+
+  const canvas = document.createElement('canvas');
+  canvas.width = W * scale;
+  canvas.height = H * scale;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(scale, scale);
+
+  // Soft studio backdrop
+  const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+  bgGrad.addColorStop(0, '#F5EDE0');
+  bgGrad.addColorStop(1, '#E7EFE9');
+  ctx.fillStyle = bgGrad;
+  ctx.fillRect(0, 0, W, H);
+
+  // Serrated paper path
+  const topY = 34;
+  const botY = topY + bodyH;
+  const toothW = 14;
+  const toothH = 7;
+  const count = Math.round(cardW / toothW);
+  const step = cardW / count;
+
+  ctx.save();
+  ctx.shadowColor = 'rgba(61, 45, 32, 0.16)';
+  ctx.shadowBlur = 22;
+  ctx.shadowOffsetY = 10;
+
+  ctx.beginPath();
+  ctx.moveTo(padX, topY + toothH);
+  for (let i = 0; i < count; i++) {
+    ctx.lineTo(padX + (i + 0.5) * step, topY);
+    ctx.lineTo(padX + (i + 1) * step, topY + toothH);
+  }
+  ctx.lineTo(padX + cardW, botY - toothH);
+  for (let i = count - 1; i >= 0; i--) {
+    ctx.lineTo(padX + (i + 0.5) * step, botY);
+    ctx.lineTo(padX + i * step, botY - toothH);
+  }
+  ctx.closePath();
+  ctx.fillStyle = paper.bg;
+  ctx.fill();
+  ctx.restore();
+
+  const lx = padX + 24;
+  const rx = padX + cardW - 24;
+  let y = topY + 34;
+
+  ctx.fillStyle = paper.ink;
+  ctx.textAlign = 'center';
+  ctx.font = '800 13px ui-monospace, Menlo, monospace';
+  ctx.fillText('✦  PULSEBLOCK · 慢屿专注  ✦', W / 2, y);
+  y += 18;
+  ctx.fillStyle = paper.ink + '99';
+  ctx.font = '700 10px ui-monospace, Menlo, monospace';
+  ctx.fillText(t('ANTI-ANXIETY DAILY FOCUS RECEIPT', '零内耗 · 今日专注小票'), W / 2, y);
+
+  function drawDash(yy) {
+    ctx.save();
+    ctx.strokeStyle = paper.ink + '55';
+    ctx.setLineDash([4, 3]);
+    ctx.beginPath();
+    ctx.moveTo(lx, yy);
+    ctx.lineTo(rx, yy);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  y += 14; drawDash(y); y += 18;
+  const d = new Date();
+  const dateStr = `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`;
+  const orderStr = `#PB-${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`;
+  ctx.font = '600 10px ui-monospace, Menlo, monospace';
+  ctx.textAlign = 'left'; ctx.fillText(`${t('DATE','日期')}: ${dateStr}`, lx, y);
+  ctx.textAlign = 'right'; ctx.fillText(`${t('ORDER','编号')}: ${orderStr}`, rx, y);
+
+  y += 12; drawDash(y); y += 20;
+  ctx.textAlign = 'left'; ctx.fillText(t('ITEM / FOCUS BLOCK', '专注积木项目'), lx, y);
+  ctx.textAlign = 'right'; ctx.fillText(t('CALM TIME', '时长'), rx, y);
+  y += 16;
+
+  if (sessions.length === 0) {
+    ctx.fillStyle = paper.ink + '99';
+    ctx.textAlign = 'left';
+    ctx.font = '600 12px -apple-system, sans-serif';
+    ctx.fillText(t('Ready for your first gentle block', '随时开始第一块温柔积木'), lx, y + 12);
+    y += 38;
+  } else {
+    sessions.forEach(s => {
+      const e = ENERGY[s.energy];
+      ctx.fillStyle = e.color;
+      ctx.beginPath(); ctx.arc(lx + 4, y + 8, 4, 0, Math.PI * 2); ctx.fill();
+
+      ctx.fillStyle = paper.ink;
+      ctx.textAlign = 'left';
+      ctx.font = '700 13px -apple-system, sans-serif';
+      ctx.fillText(t(s.en, s.zh).slice(0, 22), lx + 15, y + 12);
+
+      ctx.fillStyle = paper.ink + '88';
+      ctx.font = '600 10px ui-monospace, Menlo, monospace';
+      ctx.fillText(`${s.time} · ${t(e.en, e.zh)}${s.ignition ? ' · 2m⚡' : ''}`, lx + 15, y + 27);
+
+      ctx.fillStyle = paper.ink;
+      ctx.textAlign = 'right';
+      ctx.font = '800 13px ui-monospace, Menlo, monospace';
+      ctx.fillText(`${s.mins} ${t('MIN','分')}`, rx, y + 14);
+      y += itemRowH;
+    });
+  }
+
+  drawDash(y); y += 22;
+
+  // Total & Stamp
+  ctx.textAlign = 'left';
+  ctx.fillStyle = paper.ink + '99';
+  ctx.font = '700 10px ui-monospace, Menlo, monospace';
+  ctx.fillText(t('TOTAL CALM FOCUS', '今日累计安静专注'), lx, y);
+  ctx.fillStyle = paper.ink;
+  ctx.font = '900 32px ui-monospace, Menlo, monospace';
+  ctx.fillText(`${total}`, lx, y + 34);
+  ctx.font = '700 12px ui-monospace, Menlo, monospace';
+  ctx.fillStyle = paper.ink + '99';
+  ctx.fillText(t('MIN', '分钟'), lx + ctx.measureText(`${total}`).width * 2.55 + 14, y + 34);
+  ctx.font = '600 10px ui-monospace, Menlo, monospace';
+  ctx.fillText(`${sessions.length} ${t('blocks logged','段专注已记录')}`, lx, y + 50);
+
+  // Stamp
+  ctx.save();
+  ctx.translate(rx - 52, y + 22);
+  ctx.rotate(-0.11);
+  ctx.fillStyle = 'rgba(200,107,75,0.09)';
+  ctx.strokeStyle = 'rgba(200,107,75,0.8)';
+  ctx.lineWidth = 1.6;
+  ctx.setLineDash([4, 2]);
+  ctx.beginPath(); ctx.roundRect(-52, -24, 104, 48, 9); ctx.fill(); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.textAlign = 'center';
+  ctx.font = '16px sans-serif';
+  ctx.fillText(mood.emoji, 0, -4);
+  ctx.fillStyle = '#9F4E32';
+  ctx.font = '800 10px ui-monospace, Menlo, monospace';
+  ctx.fillText(t(mood.en, mood.zh), 0, 14);
+  ctx.restore();
+
+  y += 72;
+  // Energy bar
+  const barW = rx - lx;
+  const sum = Math.max(1, total);
+  let bx = lx;
+  Object.keys(ENERGY).forEach(k => {
+    if (dist[k] > 0) {
+      const sw = Math.max(8, (dist[k] / sum) * barW - 3);
+      ctx.fillStyle = ENERGY[k].color;
+      ctx.beginPath(); ctx.roundRect(bx, y, sw, 9, 4); ctx.fill();
+      bx += sw + 3;
+    }
+  });
+  y += 26;
+  drawDash(y); y += 22;
+
+  // Affirmation
+  ctx.fillStyle = paper.ink + 'DD';
+  ctx.textAlign = 'center';
+  ctx.font = 'italic 12px Georgia, serif';
+  const aff = `“${t(mood.affEn, mood.affZh)}”`;
+  ctx.fillText(aff.slice(0, 38), W / 2, y);
+  if (aff.length > 38) ctx.fillText(aff.slice(38), W / 2, y + 17);
+  y += 38;
+
+  // Barcode
+  const pat = [2,1,3,1,1,2,4,1,2,1,3,2,1,2,1,4,1,2,1,3,1,2,2,1,3,1,2,1,4,1,2];
+  let cx = lx + 12;
+  const avail = (rx - lx - 24);
+  const unit = avail / (pat.reduce((a,b)=>a+b,0) + pat.length * 1.4);
+  ctx.fillStyle = paper.ink + 'CC';
+  pat.forEach(w => {
+    ctx.fillRect(cx, y, w * unit, 28);
+    cx += (w + 1.4) * unit;
+  });
+  y += 44;
+
+  ctx.fillStyle = paper.ink + '88';
+  ctx.font = '700 9px ui-monospace, Menlo, monospace';
+  ctx.fillText(t('THANK YOU FOR BEING GENTLE TODAY · PULSEBLOCK', '感谢你今天温柔对待自己 · 慢屿专注'), W / 2, y);
+
+  const link = document.createElement('a');
+  link.download = `PulseBlock_Receipt_${dateStr}.png`;
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+  playChime([523.25, 783.99]);
+  showToast('High-res Receipt PNG downloaded!', '高清热敏纸小票 PNG 已导出！');
+}
+
+// ==================== RENDERERS ====================
+function renderTopBar(enTitle, zhTitle, enSub, zhSub) {
+  return `
+    <div class="top-bar">
+      <div>
+        <div class="top-title">${t(enTitle, zhTitle)}</div>
+        <div class="top-sub">${t(enSub, zhSub)}</div>
+      </div>
+      <div class="lang-pill" onclick="toggleLang()">
+        <span class="${state.lang==='en'?'active':''}">EN</span>
+        <span class="${state.lang==='zh'?'active':''}">中</span>
+      </div>
+    </div>
+  `;
+}
+
+function renderTimeline() {
+  const sorted = [...state.blocks].sort((a,b) => a.start - b.start);
+  const doneCount = sorted.filter(b => b.done).length;
+  const totalDur = Math.max(1, sorted.reduce((a,b) => a + b.dur, 0));
+
+  return `
+    ${renderTopBar("Today's Blocks", '今日积木', 'PulseBlock · Gentle ADHD Rhythm', '慢屿专注 · 反焦虑视觉时间积木')}
+
+    <div class="card">
+      <div class="flex-between">
+        <div>
+          <div class="section-label">${t('GENTLE RHYTHM TODAY', '今日温柔节奏')}</div>
+          <div style="display:flex;align-items:baseline;gap:6px;margin-top:3px;">
+            <span style="font-size:30px;font-weight:800;">${totalCalmToday()}</span>
+            <span style="font-size:13px;color:var(--ink-2);font-weight:700;">${t('calm mins', '分钟安静专注')}</span>
+          </div>
+        </div>
+        <div style="background:var(--calm-soft);border-radius:14px;padding:8px 12px;text-align:right;">
+          <div style="font-size:19px;font-weight:800;color:var(--calm-deep);">${doneCount}/${Math.max(1, sorted.length)}</div>
+          <div style="font-size:10.5px;color:var(--ink-2);font-weight:700;">${t('blocks placed', '块积木完成')}</div>
+        </div>
+      </div>
+      <div class="ribbon">
+        ${sorted.map(b => `<div class="ribbon-seg" style="width:${(b.dur/totalDur)*100}%;background:${ENERGY[b.energy].color};opacity:${b.done?1:0.28};"></div>`).join('')}
+      </div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;">
+        ${Object.keys(ENERGY).map(k => `<span style="font-size:10.5px;color:var(--ink-2);font-weight:700;"><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:${ENERGY[k].color};margin-right:4px;"></span>${t(ENERGY[k].en,ENERGY[k].zh)}</span>`).join('')}
+      </div>
+    </div>
+
+    <div class="card card-amber" style="cursor:pointer;display:flex;align-items:center;gap:12px;padding:13px;" onclick="openMicroStepModal()">
+      <div style="width:42px;height:42px;border-radius:13px;background:rgba(223,160,66,0.25);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;">🪄</div>
+      <div style="flex:1;">
+        <div style="font-size:14px;font-weight:800;">${t('Overwhelmed? Pick 1 Tiny Step', '卡住不想动？挑 1 个 2 分钟微步骤')}</div>
+        <div style="font-size:11.5px;color:var(--ink-2);margin-top:2px;">${t('Zero-guilt 2-min micro-action to melt paralysis', '零内耗微动作，无痛融化启动阻力')}</div>
+      </div>
+      <span style="color:var(--recharge-deep);font-weight:900;">›</span>
+    </div>
+
+    <div class="flex-between" style="margin:6px 0 11px;">
+      <span class="section-label">${t('VISUAL TIMELINE', '视觉时间积木')}</span>
+      <button class="mini-pill-btn" style="background:var(--spark);color:#fff;padding:6px 12px;" onclick="openBlockEditor()">+ ${t('Add Block', '添加积木')}</button>
+    </div>
+
+    ${sorted.map(b => {
+      const e = ENERGY[b.energy];
+      return `
+        <div class="tl-row">
+          <div class="tl-rail">
+            <div class="tl-time">${fmtMin(b.start)}</div>
+            <div class="tl-bar" style="background:${e.color};opacity:${b.done?0.4:1};"></div>
+          </div>
+          <div class="tl-card ${b.done?'done':''}" style="border-color:${b.done?'var(--border)':e.color+'55'};">
+            <div style="display:flex;align-items:flex-start;gap:10px;">
+              <div class="check-circle" onclick="toggleBlockDone('${b.id}')" style="background:${b.done?e.color:e.soft};border-color:${e.color}88;color:${b.done?'#fff':e.deep};">
+                ${b.done ? '✓' : b.icon}
+              </div>
+              <div style="flex:1;min-width:0;">
+                <div class="flex-between">
+                  <div style="font-size:14.5px;font-weight:800;${b.done?'text-decoration:line-through;color:var(--ink-2);':''}">${t(b.en, b.zh)}</div>
+                  <span style="font-size:11px;font-weight:800;color:${e.deep};background:${e.soft};padding:2px 7px;border-radius:999px;flex-shrink:0;">${b.dur}${t('m','分')}</span>
+                </div>
+                ${(b.noteEn || b.noteZh) ? `<div style="font-size:11.5px;color:var(--ink-2);margin-top:3px;">${t(b.noteEn, b.noteZh)}</div>` : ''}
+                <div class="flex-between" style="margin-top:9px;">
+                  <div class="flex-row" style="gap:6px;">
+                    <span class="energy-chip e-${b.energy}">${e.icon} ${t(e.en, e.zh)}</span>
+                    <span style="font-family:var(--font-mono);font-size:10px;color:var(--ink-3);">${fmtMin(b.start)}–${fmtMin(b.start+b.dur)}</span>
+                  </div>
+                  <div class="flex-row" style="gap:6px;">
+                    <button class="mini-pill-btn" style="background:var(--card-muted);color:var(--ink-2);padding:5px 8px;" onclick="openBlockEditor('${b.id}')">✎</button>
+                    ${!b.done
+                      ? `<button class="mini-pill-btn" style="background:${e.color};color:#fff;" onclick="startBlockNow('${b.id}')">▶ ${t('Start Now','立刻专注')}</button>`
+                      : `<span style="font-size:11px;font-weight:800;color:var(--calm-deep);">${t('Done ✓','已完成 ✓')}</span>`
+                    }
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('')}
+  `;
+}
+
+function buildDialSvgMarkup() {
+  const tm = state.timer;
+  const e = tm.isIgnition ? ENERGY.recharge : ENERGY[tm.energy];
+  const progress = tm.totalSeconds > 0 ? (tm.totalSeconds - tm.remainingSeconds) / tm.totalSeconds : 0;
+  const fillFrac = (tm.isRunning || tm.isPaused)
+    ? Math.max(0, Math.min(1, 1 - progress))
+    : Math.max(0.02, Math.min(1, (tm.selectedMinutes - 2) / 88));
+
+  const cx = 127, cy = 127, rArc = 100, rOuter = 114;
+  const circ = 2 * Math.PI * rArc;
+  const dashOffset = circ * (1 - fillFrac);
+
+  let ticks = '';
+  for (let i = 0; i < 60; i++) {
+    const frac = i / 60;
+    const ang = frac * Math.PI * 2 - Math.PI / 2;
+    const major = i % 5 === 0;
+    const len = major ? 10 : 5.5;
+    const x1 = cx + Math.cos(ang) * (rOuter - len);
+    const y1 = cy + Math.sin(ang) * (rOuter - len);
+    const x2 = cx + Math.cos(ang) * rOuter;
+    const y2 = cy + Math.sin(ang) * rOuter;
+    const lit = frac <= fillFrac + 0.006;
+    const col = lit ? (major ? e.deep : e.color) : (major ? 'rgba(161,148,134,0.58)' : 'rgba(161,148,134,0.28)');
+    ticks += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${col}" stroke-width="${major?2.2:1.2}" stroke-linecap="round"/>`;
+  }
+
+  return `
+    <circle cx="${cx}" cy="${cy}" r="${rArc}" fill="none" stroke="rgba(229,217,199,0.75)" stroke-width="5"/>
+    <circle cx="${cx}" cy="${cy}" r="${rArc}" fill="none" stroke="${e.color}" stroke-width="6.5" stroke-linecap="round"
+      stroke-dasharray="${circ.toFixed(2)}" stroke-dashoffset="${dashOffset.toFixed(2)}"
+      transform="rotate(-90 ${cx} ${cy})"/>
+    ${ticks}
+  `;
+}
+
+function dialNotchStyle() {
+  const tm = state.timer;
+  const e = tm.isIgnition ? ENERGY.recharge : ENERGY[tm.energy];
+  const progress = tm.totalSeconds > 0 ? (tm.totalSeconds - tm.remainingSeconds) / tm.totalSeconds : 0;
+  const ratio = (tm.isRunning || tm.isPaused) ? Math.max(0, Math.min(1, 1 - progress)) : (tm.selectedMinutes - 2) / 88;
+  const ang = ratio * Math.PI * 2 - Math.PI / 2;
+  const r = 72;
+  const x = Math.cos(ang) * r;
+  const y = Math.sin(ang) * r;
+  return `background:${e.color};transform:translate(${x.toFixed(1)}px, ${y.toFixed(1)}px);`;
+}
+
+function updateDialLiveDom() {
+  const svg = document.getElementById('dialSvg');
+  const notch = document.getElementById('dialNotch');
+  const clock = document.getElementById('dialTimeText');
+  const sub = document.getElementById('dialSubText');
+  if (svg) svg.innerHTML = buildDialSvgMarkup();
+  if (notch) notch.setAttribute('style', dialNotchStyle());
+  if (clock) clock.textContent = (state.timer.isRunning || state.timer.isPaused)
+    ? fmtClock(state.timer.remainingSeconds)
+    : `${String(state.timer.selectedMinutes).padStart(2,'0')}:00`;
+  if (sub) sub.textContent = state.timer.isRunning
+    ? t('Breathe gently', '跟着光环缓慢呼吸')
+    : `${state.timer.selectedMinutes} ${t('min block', '分钟专注块')}`;
+}
+
+function renderFocus() {
+  const tm = state.timer;
+  const e = tm.isIgnition ? ENERGY.recharge : ENERGY[tm.energy];
+  const badgeText = tm.isIgnition
+    ? t('2-MIN IGNITION', '2分钟无痛启动')
+    : tm.isRunning ? t('IN FOCUS', '专注中')
+    : tm.isPaused ? t('PAUSED', '已暂停')
+    : t('TWIST DIAL', '拖动旋转刻度');
+
+  return `
+    ${renderTopBar('Focus Dial', '拟物专注仪', 'Twist the dial · zero guilt', '轻转物理刻度盘 · 无痛开启专注')}
+
+    <div class="card flex-between" style="padding:12px 14px;">
+      <div class="flex-row" style="gap:10px;min-width:0;">
+        <span style="width:10px;height:10px;border-radius:50%;background:${ENERGY[tm.energy].color};flex-shrink:0;"></span>
+        <div style="min-width:0;">
+          <div class="section-label" style="font-size:9.5px;">${t('FOCUSING ON', '当前积木')}</div>
+          <div style="font-size:14.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${t(tm.titleEn, tm.titleZh)}</div>
+        </div>
+      </div>
+      <span class="energy-chip e-${tm.energy}">${ENERGY[tm.energy].icon} ${t(ENERGY[tm.energy].en, ENERGY[tm.energy].zh)}</span>
+    </div>
+
+    <div class="dial-stage" id="dialStage">
+      <div class="breath-halo ${tm.isRunning?'active':''}" style="border-color:${e.color}44;"></div>
+      <div class="dial-shell">
+        <svg id="dialSvg" class="dial-svg" viewBox="0 0 254 254">${buildDialSvgMarkup()}</svg>
+        <div class="dial-puck">
+          <div id="dialNotch" class="dial-notch" style="${dialNotchStyle()}"></div>
+          <div class="dial-badge" style="background:${e.soft};color:${e.deep};">${badgeText}</div>
+          <div id="dialTimeText" class="dial-time">${(tm.isRunning||tm.isPaused) ? fmtClock(tm.remainingSeconds) : `${String(tm.selectedMinutes).padStart(2,'0')}:00`}</div>
+          <div id="dialSubText" style="font-size:11.5px;color:var(--ink-2);font-weight:700;">${tm.isRunning ? t('Breathe gently','跟着光环缓慢呼吸') : `${tm.selectedMinutes} ${t('min block','分钟专注块')}`}</div>
+        </div>
+      </div>
+    </div>
+
+    ${(!tm.isRunning && !tm.isPaused) ? `
+      <div class="quick-mins">
+        ${[5,15,25,45,60].map(m => `
+          <button class="qm-btn ${tm.selectedMinutes===m && !tm.isIgnition ? 'active' : ''}"
+            style="${tm.selectedMinutes===m && !tm.isIgnition ? `background:${ENERGY[tm.energy].color}` : ''}"
+            onclick="setDialMinutes(${m}); render();">${m}${t('m','分')}</button>
+        `).join('')}
+      </div>
+    ` : ''}
+
+    ${tm.showIgnitionOffer ? `
+      <div class="card card-amber">
+        <div style="font-size:14.5px;font-weight:800;margin-bottom:4px;">✨ ${t('2 Minutes Done! You broke the barrier!', '2 分钟无痛启动达成！最难的一步搞定啦')}</div>
+        <div style="font-size:12px;color:var(--ink-2);margin-bottom:12px;">${t('Feel momentum? Ride the wave—or stop right here guilt-free.', '顺手的话可以顺势加 15 分钟，现在收工也值得庆祝！')}</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button class="btn-tactile btn-spark" onclick="keepRolling15()">⚡ ${t('Keep Rolling (+15m)', '顺势 +15分')}</button>
+          <button class="btn-tactile btn-sage" onclick="celebrateIgnitionStop()">💚 ${t('Celebrate & Stop', '庆祝收工')}</button>
+        </div>
+      </div>
+    ` : tm.showCelebration ? `
+      <div class="card card-sage">
+        <div style="font-size:14.5px;font-weight:800;margin-bottom:4px;">🎉 ${t(`+${tm.lastLogged}m printed to Daily Receipt`, `+${tm.lastLogged} 分钟已印入今日小票`)}</div>
+        <div style="font-size:12px;color:var(--ink-2);margin-bottom:12px;">${t('Gentle work well done. Exhale and drop your shoulders.', '温柔地完成了这一块。呼一口气，松开双肩。')}</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button class="btn-tactile btn-sage" onclick="state.timer.showCelebration=false;state.tab='receipt';render();">🧾 ${t('View Receipt', '查看小票')}</button>
+          <button class="btn-tactile btn-muted" onclick="state.timer.showCelebration=false;render();">${t('New Block', '再来一块')}</button>
+        </div>
+      </div>
+    ` : (!tm.isRunning && !tm.isPaused) ? `
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:13px;">
+        <button class="btn-tactile" style="background:${ENERGY[tm.energy].color};box-shadow:0 4px 0 ${ENERGY[tm.energy].deep}" onclick="state.timer.isRunning=true;if(state.timer.soundscape!=='off')startAmbientAudio(state.timer.soundscape);playMechanicalTick(true);startTimerLoop();render();">
+          ▶ ${t(`Start ${tm.selectedMinutes}m`, `开始 ${tm.selectedMinutes} 分钟`)}
+        </button>
+        <button class="btn-tactile btn-amber" onclick="launchTwoMinIgnition()">
+          🔥 ${t('Just 2 Min', '2分钟无痛启动')}
+        </button>
+      </div>
+    ` : `
+      <div style="display:flex;gap:8px;margin-bottom:9px;">
+        <button class="btn-tactile ${tm.isRunning?'btn-flow':'btn-spark'}" style="flex:1;" onclick="${tm.isRunning ? 'state.timer.isRunning=false;state.timer.isPaused=true;clearInterval(timerInterval);stopAmbientAudio();render();' : 'state.timer.isRunning=true;state.timer.isPaused=false;if(state.timer.soundscape!==\'off\')startAmbientAudio(state.timer.soundscape);startTimerLoop();render();'}">
+          ${tm.isRunning ? `⏸ ${t('Pause','暂停')}` : `▶ ${t('Resume','继续')}`}
+        </button>
+        <button class="btn-tactile btn-sage" style="flex:1;" onclick="completeCurrentCountdown()">
+          ✓ ${t('Finish Now', '完成记票')}
+        </button>
+        <button class="btn-tactile btn-muted" style="padding:12px;" onclick="clearInterval(timerInterval);stopAmbientAudio();state.timer.isRunning=false;state.timer.isPaused=false;state.timer.isIgnition=false;state.timer.remainingSeconds=state.timer.selectedMinutes*60;state.timer.totalSeconds=state.timer.remainingSeconds;render();">↻</button>
+      </div>
+    `}
+
+    <div class="card flex-between" style="padding:12px 14px;cursor:pointer;" onclick="openQuickParkModal()">
+      <div class="flex-row" style="gap:10px;">
+        <div style="width:36px;height:36px;border-radius:50%;background:var(--flow-soft);display:flex;align-items:center;justify-content:center;font-size:16px;">📥</div>
+        <div>
+          <div style="font-size:13.5px;font-weight:800;">${t('+ Park Thought (Stay in Flow)', '+ 暂存突发杂念（不离开专注）')}</div>
+          <div style="font-size:11px;color:var(--ink-2);">${t('Catch intrusive ideas in 2s', '2秒丢进暂存箱，不被杂念带偏')}</div>
+        </div>
+      </div>
+      <span style="background:var(--flow-soft);color:var(--flow-deep);font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:999px;">${state.thoughts.length}</span>
+    </div>
+
+    <div class="card">
+      <div class="flex-between">
+        <span class="section-label">🎧 ${t('AMBIENT SOUNDSCAPE', '实时合成白噪环境音')}</span>
+        ${tm.soundscape !== 'off' ? `<span style="font-size:10.5px;font-weight:800;color:var(--calm-deep);">● ${t('Live Synth','实时发声中')}</span>` : ''}
+      </div>
+      <div class="sound-grid">
+        ${SOUNDSCAPES.map(sc => {
+          const act = tm.soundscape === sc.id;
+          const se = ENERGY[sc.energy];
+          return `
+            <button class="sound-btn ${act?'active':''}" style="${act?`background:${se.color}`:''}" onclick="selectSoundscape('${sc.id}')">
+              <span style="font-size:17px;">${sc.icon}</span>
+              <div style="min-width:0;">
+                <div style="font-size:12.5px;font-weight:800;">${t(sc.en, sc.zh)}</div>
+                <div style="font-size:10px;opacity:${act?0.88:0.7};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${t(sc.subEn, sc.subZh)}</div>
+              </div>
+            </button>
+          `;
+        }).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function attachDialDrag() {
+  const stage = document.getElementById('dialStage');
+  if (!stage) return;
+  let dragging = false;
+
+  function handlePoint(clientX, clientY) {
+    if (state.timer.isRunning || state.timer.isPaused) return;
+    const rect = stage.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const dx = clientX - cx;
+    const dy = clientY - cy;
+    if (Math.hypot(dx, dy) < 22) return;
+    let ang = Math.atan2(dy, dx) + Math.PI / 2;
+    if (ang < 0) ang += Math.PI * 2;
+    const frac = ang / (Math.PI * 2);
+    const min = Math.max(2, Math.min(90, 2 + Math.round(frac * 88)));
+    if (min !== state.timer.selectedMinutes) {
+      setDialMinutes(min);
+      updateDialLiveDom();
+    }
+  }
+
+  stage.onpointerdown = (e) => {
+    if (state.timer.isRunning || state.timer.isPaused) return;
+    dragging = true;
+    stage.setPointerCapture(e.pointerId);
+    handlePoint(e.clientX, e.clientY);
+  };
+  stage.onpointermove = (e) => {
+    if (!dragging) return;
+    handlePoint(e.clientX, e.clientY);
+  };
+  stage.onpointerup = () => {
+    if (dragging) { dragging = false; render(); }
+  };
+}
+
+function renderParking() {
+  return `
+    ${renderTopBar('Park & Packs', '暂存箱与模板', 'Clear clutter · 1-tap ADHD routines', '清空大脑缓存 · 一键套用温柔日常')}
+
+    <div class="seg-bar">
+      <button class="seg-btn ${state.parkSeg==='lot'?'active':''}" onclick="state.parkSeg='lot';playMechanicalTick(false);render();">
+        📥 ${t(`Parking Lot (${state.thoughts.length})`, `灵感暂存箱 (${state.thoughts.length})`)}
+      </button>
+      <button class="seg-btn ${state.parkSeg==='packs'?'active':''}" onclick="state.parkSeg='packs';playMechanicalTick(false);render();">
+        🪄 ${t('Routine Packs', '精选日常模板')}
+      </button>
+    </div>
+
+    ${state.parkSeg === 'lot' ? `
+      <div class="card">
+        <div class="section-label" style="margin-bottom:8px;">${t('QUICK BRAIN DUMP', '随手丢进暂存箱')}</div>
+        <div style="display:flex;gap:8px;">
+          <input id="parkInput" class="input-field" placeholder="${t('Park a wandering thought...', '记录一个闪念或待办...')}" onkeydown="if(event.key==='Enter'){parkThoughtAction(this.value);this.value='';}" />
+          <button class="btn-tactile btn-flow" style="padding:10px 14px;" onclick="const inp=document.getElementById('parkInput');parkThoughtAction(inp.value);inp.value='';">+</button>
+        </div>
+      </div>
+
+      ${state.thoughts.length === 0 ? `
+        <div class="card" style="text-align:center;padding:28px 18px;">
+          <div style="font-size:30px;margin-bottom:8px;">🍃</div>
+          <div style="font-size:15px;font-weight:800;">${t('Your mind is wonderfully clear', '暂存箱空空如也，头脑好轻盈')}</div>
+        </div>
+      ` : state.thoughts.map(th => {
+        const e = ENERGY[th.energy];
+        return `
+          <div class="card" style="padding:13px;">
+            <div style="display:flex;gap:8px;align-items:flex-start;margin-bottom:10px;">
+              <span style="width:8px;height:8px;border-radius:50%;background:${e.color};margin-top:6px;flex-shrink:0;"></span>
+              <div style="font-size:14px;font-weight:700;line-height:1.4;">${th.text}</div>
+            </div>
+            <div class="flex-between">
+              <div class="flex-row" style="gap:6px;">
+                <span class="energy-chip e-${th.energy}">${e.icon} ${t(e.en,e.zh)}</span>
+                <span style="font-size:11px;font-weight:800;color:var(--ink-2);">${th.dur}${t('m','分')}</span>
+              </div>
+              <div class="flex-row" style="gap:6px;">
+                <button class="mini-pill-btn" style="background:var(--card-muted);color:var(--ink-2);" onclick="dismissThought('${th.id}')">${t('Let Go','放下')}</button>
+                <button class="mini-pill-btn" style="background:var(--calm);color:#fff;" onclick="convertThought('${th.id}')">↗ ${t('To Block','转为积木')}</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('')}
+    ` : ROUTINE_PACKS.map(pk => {
+      const e = ENERGY[pk.accent];
+      const mins = pk.blocks.reduce((a,b) => a+b.dur, 0);
+      return `
+        <div class="card" style="border-color:${e.color}55;">
+          <div style="display:flex;gap:11px;align-items:flex-start;margin-bottom:11px;">
+            <div style="width:44px;height:44px;border-radius:13px;background:${e.soft};display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;">${pk.icon}</div>
+            <div style="flex:1;">
+              <div class="flex-between">
+                <strong style="font-size:15.5px;">${t(pk.en, pk.zh)}</strong>
+                <span style="font-size:10.5px;font-weight:800;color:${e.deep};background:${e.soft};padding:2px 7px;border-radius:999px;">${pk.blocks.length} · ${mins}${t('m','分')}</span>
+              </div>
+              <div style="font-size:11.5px;color:var(--ink-2);margin-top:2px;">${t(pk.tagEn, pk.tagZh)}</div>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:5px;margin-bottom:12px;">
+            ${pk.blocks.map(b => `
+              <div class="flex-between" style="background:var(--cream);padding:6px 10px;border-radius:10px;font-size:12px;">
+                <div class="flex-row" style="gap:7px;">
+                  <span style="width:6px;height:6px;border-radius:50%;background:${ENERGY[b.energy].color};"></span>
+                  <span style="font-family:var(--font-mono);font-size:10.5px;color:var(--ink-3);">${fmtMin(b.start)}</span>
+                  <strong style="font-weight:700;">${t(b.en, b.zh)}</strong>
+                </div>
+                <span style="font-weight:800;color:${ENERGY[b.energy].deep};font-size:11px;">${b.dur}${t('m','分')}</span>
+              </div>
+            `).join('')}
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <button class="btn-tactile" style="padding:10px;background:${e.color};box-shadow:0 4px 0 ${e.deep};font-size:13px;" onclick="applyPack('${pk.id}', true)">${t('Use for Today','一键铺满今日')}</button>
+            <button class="btn-tactile btn-muted" style="padding:10px;font-size:13px;" onclick="applyPack('${pk.id}', false)">+ ${t('Append','追加')}</button>
+          </div>
+        </div>
+      `;
+    }).join('')}
+  `;
+}
+
+function renderReceipt() {
+  const paper = PAPERS[state.selectedPaper];
+  const mood = MOODS[state.selectedMood];
+  const dist = energyDist();
+  const total = totalCalmToday();
+  const d = new Date();
+  const dateStr = `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`;
+  const orderStr = `#PB-${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`;
+
+  // Build SVG sawtooth polygons
+  const teeth = 26;
+  const w = 360, step = w / teeth;
+  let topPts = `0,10 `;
+  for (let i = 0; i < teeth; i++) topPts += `${((i+0.5)*step).toFixed(1)},1 ${((i+1)*step).toFixed(1)},10 `;
+  topPts += `${w},10`;
+
+  let botPts = `0,0 `;
+  for (let i = 0; i < teeth; i++) botPts += `${((i+0.5)*step).toFixed(1)},9 ${((i+1)*step).toFixed(1)},0 `;
+  botPts += `${w},0`;
+
+  const bars = [2,1,3,1,1,2,4,1,2,1,3,2,1,2,1,4,1,2,1,3,1,2,2,1,3,1,2,1,4,1,2];
+
+  return `
+    ${renderTopBar('Daily Receipt', '今日小票复盘', 'Print & share your calm wins', '打印复古热敏小票 · 温柔留念')}
+
+    <div class="section-label" style="margin-bottom:7px;">${t('MOOD STAMP', '选择今日印章')}</div>
+    <div style="display:flex;gap:7px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none;">
+      ${Object.keys(MOODS).map(k => {
+        const m = MOODS[k]; const act = state.selectedMood === k;
+        return `<button class="mini-pill-btn" style="flex-shrink:0;padding:7px 11px;border:1.2px solid ${act?'var(--spark-deep)':'var(--border)'};background:${act?'var(--spark)':'var(--card)'};color:${act?'#fff':'var(--ink)'};" onclick="state.selectedMood='${k}';playMechanicalTick(false);render();">${m.emoji} ${t(m.en,m.zh)}</button>`;
+      }).join('')}
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:10px;">
+      ${Object.keys(PAPERS).map(k => {
+        const p = PAPERS[k]; const act = state.selectedPaper === k;
+        return `<button onclick="state.selectedPaper='${k}';playMechanicalTick(false);render();" style="border:${act?'1.6px solid var(--spark)':'1px solid var(--border)'};background:${act?'var(--card)':'var(--card-muted)'};border-radius:11px;padding:7px 6px;font-family:var(--font-ui);font-size:11px;font-weight:800;color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;"><span style="width:11px;height:11px;border-radius:50%;background:${p.bg};border:1px solid var(--border);"></span>${t(p.en,p.zh)}</button>`;
+      }).join('')}
+    </div>
+
+    <div class="receipt-wrapper">
+      <svg class="receipt-tooth" viewBox="0 0 360 10" preserveAspectRatio="none"><polygon points="${topPts}" fill="${paper.bg}"/></svg>
+      <div class="receipt-body" style="background:${paper.bg};color:${paper.ink};">
+        <div style="text-align:center;">
+          <div style="font-size:12.5px;font-weight:900;letter-spacing:0.08em;">✦ PULSEBLOCK · 慢屿专注 ✦</div>
+          <div style="font-size:9.5px;opacity:0.6;font-weight:700;margin-top:3px;">${t('ANTI-ANXIETY DAILY FOCUS RECEIPT', '零内耗 · 今日专注小票')}</div>
+        </div>
+        <div class="receipt-dashed"></div>
+        <div class="flex-between" style="font-size:10px;opacity:0.65;font-weight:700;">
+          <span>${t('DATE','日期')}: ${dateStr}</span>
+          <span>${t('ORDER','编号')}: ${orderStr}</span>
+        </div>
+        <div class="receipt-dashed"></div>
+        <div class="flex-between" style="font-size:9.5px;opacity:0.55;font-weight:800;margin-bottom:8px;">
+          <span>${t('ITEM / FOCUS BLOCK','专注积木项目')}</span>
+          <span>${t('CALM TIME','时长')}</span>
+        </div>
+        ${state.sessions.map(s => {
+          const e = ENERGY[s.energy];
+          return `
+            <div class="flex-between" style="margin-bottom:9px;align-items:flex-start;">
+              <div class="flex-row" style="gap:7px;align-items:flex-start;">
+                <span style="width:7px;height:7px;border-radius:50%;background:${e.color};margin-top:5px;flex-shrink:0;"></span>
+                <div>
+                  <div style="font-family:var(--font-ui);font-size:13px;font-weight:800;">${t(s.en, s.zh)}</div>
+                  <div style="font-size:9.5px;opacity:0.6;">${s.time} · ${t(e.en,e.zh)}${s.ignition?' · 2m⚡':''}</div>
+                </div>
+              </div>
+              <strong style="font-size:12.5px;flex-shrink:0;">${s.mins} ${t('MIN','分')}</strong>
+            </div>
+          `;
+        }).join('')}
+        <div class="receipt-dashed"></div>
+        <div class="flex-between">
+          <div>
+            <div style="font-size:9.5px;opacity:0.6;font-weight:800;">${t('TOTAL CALM FOCUS','今日累计安静专注')}</div>
+            <div style="display:flex;align-items:baseline;gap:5px;">
+              <span style="font-size:30px;font-weight:900;">${total}</span>
+              <span style="font-size:12px;opacity:0.7;font-weight:800;">${t('MIN','分钟')}</span>
+            </div>
+            <div style="font-size:9.5px;opacity:0.6;">${state.sessions.length} ${t('blocks logged','段专注已记录')}</div>
+          </div>
+          <div class="mood-stamp">
+            <div style="font-size:17px;">${mood.emoji}</div>
+            <div style="font-size:9.5px;font-weight:900;color:var(--spark-deep);">${t(mood.en, mood.zh)}</div>
+          </div>
+        </div>
+        <div style="margin-top:11px;">
+          <div style="font-size:9.5px;opacity:0.6;font-weight:800;margin-bottom:5px;">${t('ENERGY BALANCE','今日能量构成')}</div>
+          <div style="display:flex;gap:3px;height:8px;margin-bottom:6px;">
+            ${Object.keys(ENERGY).map(k => dist[k] > 0 ? `<div style="width:${(dist[k]/Math.max(1,total))*100}%;background:${ENERGY[k].color};border-radius:4px;"></div>` : '').join('')}
+          </div>
+          <div style="display:flex;gap:9px;flex-wrap:wrap;font-size:9px;opacity:0.68;">
+            ${Object.keys(ENERGY).map(k => `<span><span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:${ENERGY[k].color};margin-right:3px;"></span>${t(ENERGY[k].en,ENERGY[k].zh)} ${dist[k]}m</span>`).join('')}
+          </div>
+        </div>
+        <div class="receipt-dashed"></div>
+        <div style="font-family:var(--font-serif);font-size:12px;text-align:center;line-height:1.5;opacity:0.86;padding:2px 4px;">
+          “${t(mood.affEn, mood.affZh)}”
+        </div>
+        <div class="barcode">
+          ${bars.map(w => `<div style="width:${w*2}px;background:${paper.ink};"></div>`).join('')}
+        </div>
+        <div style="text-align:center;font-size:8.5px;opacity:0.58;font-weight:800;letter-spacing:0.06em;">
+          ${t('THANK YOU FOR BEING GENTLE TODAY · PULSEBLOCK', '感谢你今天温柔对待自己 · 慢屿专注')}
+        </div>
+      </div>
+      <svg class="receipt-tooth" viewBox="0 0 360 10" preserveAspectRatio="none"><polygon points="${botPts}" fill="${paper.bg}"/></svg>
+    </div>
+
+    <button class="btn-tactile btn-spark" style="width:100%;" onclick="downloadReceiptPNG()">
+      ⬇ ${t('Download High-Res Receipt PNG', '一键导出高清热敏小票 PNG')}
+    </button>
+    <div style="text-align:center;font-size:11px;color:var(--ink-2);margin-top:8px;">
+      ${t('Exported at crisp retina clarity — ready for Stories & Xiaohongshu.', '高清热敏纸质感导出，直接分享小红书 / 朋友圈。')}
+    </div>
+  `;
+}
+
+function renderInsights() {
+  const hist = [...state.priorHistory, { en: 'Today', zh: '今日', mins: totalCalmToday(), isToday: true }];
+  const maxM = Math.max(60, ...hist.map(h => h.mins));
+  const weekSum = hist.reduce((a,b) => a+b.mins, 0);
+  const dist = energyDist();
+  const totalToday = Math.max(1, totalCalmToday());
+
+  const plans = [
+    { id: 'yearly', en: 'Annual Calm', zh: '年度慢屿会员', subEn: 'Best value · 7-day trial', subZh: '最划算 · 含7天体验', priceEn: '$24.99/yr', priceZh: '¥168/年', badge: t('SAVE 48%','省48%') },
+    { id: 'monthly', en: 'Monthly Flow', zh: '月度轻享会员', subEn: 'Cancel anytime', subZh: '随时取消零压力', priceEn: '$3.99/mo', priceZh: '¥28/月', badge: '' },
+    { id: 'lifetime', en: 'Lifetime Supporter', zh: '永久买断支持者', subEn: 'Pay once, calm forever', subZh: '一次支持永久享有', priceEn: '$49.99', priceZh: '¥328 永久', badge: t('ONCE','买断') }
+  ];
+
+  return `
+    ${renderTopBar('Rhythm & Plus', '节奏统计与设置', 'Kind metrics · zero streak guilt', '温柔记录轨迹 · 告别断卡焦虑')}
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:13px;">
+      <div class="card" style="margin:0;">
+        <div class="section-label">🔥 ${t('CALM STREAK','温柔连贯')}</div>
+        <div style="font-size:28px;font-weight:800;margin:4px 0 2px;">${state.streakDays} <span style="font-size:13px;color:var(--ink-2);">${t('days','天')}</span></div>
+        <div style="font-size:10.5px;color:var(--ink-3);">${t('Rest days never reset worth','休息日也不清零价值')}</div>
+      </div>
+      <div class="card" style="margin:0;">
+        <div class="section-label">⏱ ${t('7-DAY FOCUS','近7日专注')}</div>
+        <div style="font-size:28px;font-weight:800;margin:4px 0 2px;">${weekSum} <span style="font-size:13px;color:var(--ink-2);">${t('m','分')}</span></div>
+        <div style="font-size:10.5px;color:var(--ink-3);">${t('Steady & unhurried','不疾不徐，稳步积累')}</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="flex-between">
+        <span class="section-label">${t('7-DAY CALM MINUTES','7日安静专注曲线')}</span>
+        <span style="font-size:11px;font-weight:800;color:var(--calm-deep);background:var(--calm-soft);padding:3px 9px;border-radius:999px;">${t(`Avg ${Math.round(weekSum/7)}m`,`日均 ${Math.round(weekSum/7)}分`)}</span>
+      </div>
+      <div class="chart-bars">
+        ${hist.map(h => `
+          <div class="chart-col">
+            <span style="font-family:var(--font-mono);font-size:10px;font-weight:700;color:${h.isToday?'var(--spark-deep)':'var(--ink-3)'};">${h.mins}</span>
+            <div class="chart-bar" style="height:${Math.max(14, (h.mins/maxM)*108)}px;background:${h.isToday?'linear-gradient(180deg,#C86B4B,#DFA042)':'linear-gradient(180deg,rgba(106,142,120,0.8),rgba(106,142,120,0.45))'};"></div>
+            <span style="font-size:10.5px;font-weight:${h.isToday?800:600};color:${h.isToday?'var(--ink)':'var(--ink-2)'};">${t(h.en,h.zh)}</span>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-label" style="margin-bottom:10px;">${t("TODAY'S ENERGY MIX",'今日能量分布')}</div>
+      ${Object.keys(ENERGY).map(k => {
+        const e = ENERGY[k];
+        return `
+          <div style="display:flex;align-items:center;gap:9px;margin-bottom:8px;">
+            <span class="energy-chip e-${k}" style="width:82px;justify-content:center;">${e.icon} ${t(e.en,e.zh)}</span>
+            <div style="flex:1;height:9px;border-radius:999px;background:${e.soft};overflow:hidden;">
+              <div style="height:100%;width:${dist[k]>0?Math.max(8,(dist[k]/totalToday)*100):0}%;background:${e.color};border-radius:999px;"></div>
+            </div>
+            <span style="font-family:var(--font-mono);font-size:11px;font-weight:700;color:var(--ink-2);width:32px;text-align:right;">${dist[k]}${t('m','分')}</span>
+          </div>
+        `;
+      }).join('')}
+    </div>
+
+    <div class="card card-amber">
+      <div class="flex-row" style="gap:10px;margin-bottom:10px;">
+        <div style="width:38px;height:38px;border-radius:11px;background:rgba(223,160,66,0.28);display:flex;align-items:center;justify-content:center;font-size:18px;">👑</div>
+        <div>
+          <strong style="font-size:16px;">${t('PulseBlock Plus','PulseBlock · 慢屿 Plus')}</strong>
+          <div style="font-size:11.5px;color:var(--ink-2);">${t('Support calm, ad-free ADHD software','无广告无打扰，支持独立温柔软件')}</div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:12px;">
+        ${plans.map(pl => {
+          const act = state.selectedPlan === pl.id;
+          return `
+            <div onclick="state.selectedPlan='${pl.id}';playMechanicalTick(false);render();" style="cursor:pointer;padding:10px 12px;border-radius:13px;background:${act?'var(--card)':'var(--cream)'};border:${act?'1.6px solid var(--spark)':'1px solid var(--border)'};display:flex;justify-content:space-between;align-items:center;">
+              <div>
+                <strong style="font-size:13px;">${t(pl.en,pl.zh)}</strong>
+                ${pl.badge ? `<span style="background:var(--spark);color:#fff;font-size:9px;font-weight:900;padding:2px 6px;border-radius:999px;margin-left:5px;">${pl.badge}</span>` : ''}
+                <div style="font-size:10.5px;color:var(--ink-2);">${t(pl.subEn,pl.subZh)}</div>
+              </div>
+              <strong style="font-size:13px;">${t(pl.priceEn,pl.priceZh)}</strong>
+            </div>
+          `;
+        }).join('')}
+      </div>
+      <button class="btn-tactile btn-spark" style="width:100%;" onclick="playChime();showToast('StoreKit 2 checkout ready on iOS!','iOS 端已原生接入 StoreKit 2 订阅！')">
+        ✨ ${t('Unlock PulseBlock Plus', '开启慢屿 Plus 会员')}
+      </button>
+    </div>
+
+    <div class="card">
+      <div class="section-label" style="margin-bottom:10px;">${t('PREFERENCES','偏好设置')}</div>
+      <div class="flex-between" style="padding:7px 0;border-bottom:1px solid var(--border);">
+        <span style="font-size:13.5px;font-weight:700;">🌐 ${t('Language / 语言','界面语言 / Language')}</span>
+        <div class="lang-pill" onclick="toggleLang()"><span class="${state.lang==='en'?'active':''}">EN</span><span class="${state.lang==='zh'?'active':''}">中</span></div>
+      </div>
+      <div class="flex-between" style="padding:9px 0;border-bottom:1px solid var(--border);">
+        <span style="font-size:13.5px;font-weight:700;">🔊 ${t('Dial Clicks & Soundscapes','旋钮机械声与白噪环境音')}</span>
+        <button class="mini-pill-btn" style="background:${state.soundEnabled?'var(--spark)':'var(--card-muted)'};color:${state.soundEnabled?'#fff':'var(--ink-2)'};" onclick="state.soundEnabled=!state.soundEnabled;if(!state.soundEnabled)stopAmbientAudio();render();">${state.soundEnabled ? t('ON','开启') : t('OFF','关闭')}</button>
+      </div>
+      <div class="flex-between" style="padding:9px 0 2px;cursor:pointer;" onclick="stopAmbientAudio();clearInterval(timerInterval);const l=state.lang;state=makeInitialState();state.lang=l;showToast('Calm sample day restored','已恢复默认示例节奏');render();">
+        <span style="font-size:13.5px;font-weight:700;color:var(--spark-deep);">↺ ${t('Reset Sample Data','恢复默认示例数据')}</span>
+        <span style="color:var(--ink-3);">›</span>
+      </div>
+    </div>
+  `;
+}
+
+function renderTabBar() {
+  const tabs = [
+    { id: 'timeline', icon: '🧱', en: 'Timeline', zh: '今日积木' },
+    { id: 'focus',    icon: '🎛️', en: 'Dial',     zh: '专注仪' },
+    { id: 'parking',  icon: '📥', en: 'Packs',    zh: '暂存箱' },
+    { id: 'receipt',  icon: '🧾', en: 'Receipt',  zh: '今日小票' },
+    { id: 'insights', icon: '📊', en: 'Insights', zh: '节奏' }
+  ];
+  document.getElementById('tabBar').innerHTML = tabs.map(tb => `
+    <button class="tab-btn ${state.tab===tb.id?'active':''}" onclick="state.tab='${tb.id}';playMechanicalTick(false);render();">
+      <span class="t-ico">${tb.icon}</span>
+      <span>${t(tb.en, tb.zh)}</span>
+    </button>
+  `).join('');
+}
+
+function render() {
+  const screen = document.getElementById('screen');
+  if (state.tab === 'timeline') screen.innerHTML = renderTimeline();
+  else if (state.tab === 'focus') { screen.innerHTML = renderFocus(); attachDialDrag(); }
+  else if (state.tab === 'parking') screen.innerHTML = renderParking();
+  else if (state.tab === 'receipt') screen.innerHTML = renderReceipt();
+  else screen.innerHTML = renderInsights();
+  renderTabBar();
+}
+
+render();
+</script>
+</body>
+</html>
